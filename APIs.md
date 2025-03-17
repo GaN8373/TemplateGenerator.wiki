@@ -84,7 +84,7 @@ public class ${NameUtil.toPascalCase(table.getName())} {
     /**
     * ${column.getColumnComment()}
     */
-    <#if column.hasPrimaryKey() == true>
+    <#if column.hasPrimaryKey()>
     [PrimaryKey]
     </#if>
     private ${column.getMapperType()} ${column.getColumnName()};
