@@ -1,3 +1,9 @@
+# Setting
+Mapping data is modified in the settings page of JetBrains IDEs; importing results with the same name repeatedly will overwrite the previous ones.
+
+映射数据在jetbrainsIDEs的设置页面进行修改, 重复导入同名的结果会被覆盖.
+
+# Mapper intro
 Regex can remap the element matched by $1; if the mapping fails, it will always result in the "undefined" string.
 
 Regex可以会将$1匹配到的元素进行重新映射, 如果映射失败, 都会得到"undefined"字符串.
