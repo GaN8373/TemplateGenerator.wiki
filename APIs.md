@@ -78,7 +78,7 @@ dir=Entity
 *
 * @Date ${.now?string('yyyy-MM-dd HH:mm:ss')}
 */
-public class ${NameUtil.toPascalCase(table.getName())} {
+public class ${NameUtil.toPascalCase(table.getTableName())} {
 
 <#list columns as column >
     /**
