@@ -30,6 +30,23 @@ example:
 ${table.getRawComment()}
 ```
 
+# DbStructData
+from table.getParent();
+api: 
+```kotlin
+ fun getRawName(): String{
+        return parent?.name ?: ""
+    }
+
+    fun hasSchema(): Boolean{
+        return parent?.kind == ObjectKind.SCHEMA_OBJECT
+    }
+
+    fun hasDatabase(): Boolean{
+        return parent?.kind == ObjectKind.DATABASE
+    }
+```
+
 # Columns Collection
 ## column obj
 getRawData(): DasColumn: Returns the raw database column object. / 返回原始数据库列对象。
