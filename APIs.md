@@ -17,15 +17,15 @@ public class ${NameUtil.toPascalCase(table.getName())}
 
 # Table Obj
 
-getTableName(): String: Returns the name of the database table. / 返回数据库表的名称。
+getRawName(): String: Returns the name of the database table. / 返回数据库表的名称。
 
 // injected getColumns(): Collection<ColumnData>: Returns a collection of column data for the table. / 返回表中列数据的集合。 
 
-getComment(): String; database comment. / 数据库的注释。
+getRawComment(): String; database comment. / 数据库的注释。
 
 example:
 ```java
-${table.getComment()}
+${table.getRawComment()}
 ```
 
 # Columns Collection
@@ -34,9 +34,11 @@ getRawData(): DasColumn: Returns the raw database column object. / 返回原始�
 
 getMapperType(): String: Determines and returns the mapped data type of the column. / 确定并返回列的映射数据类型。
 
-getColumnName(): String: Returns the name of the database column. / 返回数据库列的名称。
+getRawName(): String: Returns the name of the database column. / 返回数据库列的名称。
 
-getColumnComment(): String: Returns the comment of the database column. / 返回数据库列的注释。
+getRawComment(): String: Returns the comment of the database column. / 返回数据库列的注释。
+
+getRawType(): String; Return database type. / 返回数据库的列类型.
 
 hasPrimaryKey(): Boolean: Checks if the column is a primary key. / 检查该列是否为主键。
 
@@ -47,19 +49,19 @@ hasIndex(): Boolean: Checks if the column has an index. / 检查该列是否具�
 example:
 ```java
 /**
-    * ${column.getColumnComment()}
+    * ${column.getRawComment()}
     */
     <#if column.hasPrimaryKey() == true>
     [PrimaryKey]
     </#if>
-    private ${column.getMapperType()} ${column.getColumnName()};
+    private ${column.getMapperType()} ${column.getRawName()};
 ```
 
 # config example
 ```properties
 
 #region config
-fileName=${NameUtil.toPascalCase(table.getName())}.cs
+fileName=${NameUtil.toPascalCase(table.getRawName())}.cs
 dir=Entity
 #endregion
 
@@ -68,26 +70,26 @@ dir=Entity
 # Template Example
 ```java
 #region config
-fileName=${NameUtil.toPascalCase(table.getName())}.cs
+fileName=${NameUtil.toPascalCase(table.getRawName())}.cs
 dir=Entity
 #endregion
 
 
 /**
-* ${table.getComment()}
+* ${table.getRawComment()}
 *
 * @Date ${.now?string('yyyy-MM-dd HH:mm:ss')}
 */
-public class ${NameUtil.toPascalCase(table.getTableName())} {
+public class ${NameUtil.toPascalCase(table.getRawName())} {
 
 <#list columns as column >
     /**
-    * ${column.getColumnComment()}
+    * ${column.getRawComment()}
     */
     <#if column.hasPrimaryKey()>
     [PrimaryKey]
     </#if>
-    private ${column.getMapperType()} ${column.getColumnName()};
+    private ${column.getMapperType()} ${column.getRawName()};
 </#list>
 
 }
