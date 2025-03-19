@@ -34,7 +34,7 @@ ${table.getRawComment()}
 from table.getParent();
 api: 
 ```kotlin
- fun getRawName(): String{
+    fun getRawName(): String{
         return parent?.name ?: ""
     }
 
