@@ -23,6 +23,8 @@ getRawName(): String: Returns the name of the database table. / 返回数据库�
 
 getRawComment(): String; database comment. / 数据库的注释。
 
+getPrimaryColumn(): IList<Column>; can empty, primary column list / 可能为空列表, 主键的集合
+
 example:
 ```java
 ${table.getRawComment()}
