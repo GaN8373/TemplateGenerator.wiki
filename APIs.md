@@ -1,3 +1,15 @@
+# Injected
+```java
+// Namespace: String
+${Namespace}
+
+// NameUtil: Obj; see h1 NameUtil
+
+// Table: Obj; see h1 table
+// columns: Collection<Column>; see h1 columns
+
+```
+
 # NameUtil
 
 NameUtil.toCamelCase(String input): Converts a string to camelCase. / 将字符串转换为驼峰命名法。
