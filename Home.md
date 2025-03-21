@@ -9,6 +9,6 @@ TypeMapping: dbtype to lang type
 
 Path: out file path
 
-namespace: inject to template string
+namespace: inject to template string; lock: change path can update namespace, but can lock the namespace, make it not update.
 
 GenerateTemplate: select generate template; from TemplateGroup
