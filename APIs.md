@@ -1,7 +1,9 @@
+TemplateEngine: FreeMarker
 # Injected
 ```java
 // Namespace: String
 ${Namespace}
+${namespace?replace(".","::")}
 
 // NameUtil: Obj; see h1 NameUtil
 
