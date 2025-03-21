@@ -12,3 +12,5 @@ Path: out file path
 namespace: inject to template string; lock: change path can update namespace, but can lock the namespace, make it not update.
 
 GenerateTemplate: select generate template; from TemplateGroup
+# Examples
+https://github.com/GaN8373/TemplateGenerator/tree/master/Templates
