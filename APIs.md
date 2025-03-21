@@ -53,7 +53,7 @@ api:
     }
 
     fun hasSchema(): Boolean{
-        return parent?.kind == ObjectKind.SCHEMA_OBJECT
+        return parent?.kind == ObjectKind.SCHEMA
     }
 
     fun hasDatabase(): Boolean{
