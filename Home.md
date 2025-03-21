@@ -1,7 +1,7 @@
 Welcome to the TemplateGenerator wiki!
 
 # Generator Gui
-![image](https://github.com/user-attachments/assets/cf2981c2-8e8d-49c1-b246-ad1186613c81)
+![image](https://github.com/user-attachments/assets/e8d5c820-c1d6-456f-9198-13787ec313a3)
 
 TeplateGroup: Template files local path dir
 
