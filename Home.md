@@ -12,7 +12,7 @@ Path: out file path
 namespace: inject to template string; lock: change path can update namespace, but can lock the namespace, make it not update.
 
 GenerateTemplate: select generate template; from TemplateGroup
-# Getter Start
+# Quick Start
 1. export DefaultCSharp type mapping then change to you use lang
 ![image](https://github.com/user-attachments/assets/c3483a7d-4e71-428c-8c79-402c53829369)
 detail: https://github.com/GaN8373/TemplateGenerator/wiki/TypeMapper
