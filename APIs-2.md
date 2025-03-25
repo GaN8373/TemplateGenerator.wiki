@@ -39,8 +39,8 @@ ${table.getRawName()}
 | ----------------- | ---------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
 | getMapperType     | String                 | the mapped type string or "unknown" if conversion fails                           | 获取映射类型。若转换失败则返回"unknown"     |
 | getRawType        | String                 | the raw data type string                                                          | 获取原始数据类型字符串。                 |
-| getIndexList      | List\<ColumnIndexData> | a list of ColumnIndexData objects created from the dasIndex elements              | 获取索引数据列表。                    |
-| getForeignKeyList | List\<ForeignKeyData>  | Get a list of foreign keys, all foreign keys in this list will contain the column | 获取一个外键列表, 这个外键列表里的所有外键都会包含该列 |
+| getIndexList      | List\<ColumnIndexData> | a list of ColumnIndexData objects created from the dasIndex elements              | 获取包含该列的索引列表。                    |
+| getForeignKeyList | List\<ForeignKeyData>  | Get a list of foreign keys, all foreign keys in this list will contain the column | 获取一个包含该列的外键列表 |
 | hasPrimaryKey     | Boolean                |                                                                                   |                              |
 | hasForeignKey     | Boolean                |                                                                                   |                              |
 | hasIndex          | Boolean                |                                                                                   |                              |
