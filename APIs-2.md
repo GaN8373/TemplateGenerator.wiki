@@ -26,9 +26,9 @@ ${table.getRawName()}
 
 | method                   | return            | desc                                                                             | desc\_cn                                                                                |
 | ------------------------ | ----------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| getParent                | DbStructData      | the parent structure data as a DbStructData object                               | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 |
-| getColumns               | List\<ColumnData> | get column from tableget column from table                                       | 获取该表所有列。获取该表所有列。                                                                        |
-| getPrimaryColumns        | List\<ColumnData> | a list of primary key ColumnData objectsa list of primary key ColumnData objects | 获取主键列的数据列表。获取主键列的数据列表。                                                                  |
+| getParent                | DbStructData      | the parent structure data as a DbStructData object                               | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 |
+| getColumns               | List\<ColumnData> | get column from table                            | 获取该表所有列。                                                                        |
+| getPrimaryColumns        | List\<ColumnData> | a list of primary key ColumnData objects | 获取主键列的数据列表。                                                                  |
 | DbStructData.getRawName  | String            | database or schema name                                                          |                                                                                         |
 | DbStructData.hasSchema   | Boolean           |                                                                                  |                                                                                         |
 | DbStructData.hasDatabase | Boolean           |                                                                                  |                                                                                         |
