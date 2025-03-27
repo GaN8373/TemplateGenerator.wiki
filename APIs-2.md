@@ -10,6 +10,11 @@ ${namespace} // ${namespace?replace(".","::")}
 // NameUtil
 ${NameUtil.toPascalCase(table.getRawName())}
 
+// MapperUtil, use TypeMappingGroup
+<#assign matchName = dbms.getName() + indexData.getRawStatement()>
+// regex: ^postgres[\\s\\S]*using gin[\\s\\S]*
+${MapperUtil.tryTransformTo(matchName) ! "// transform fail"}
+
 // table
 ${table.getRawName()}
 
@@ -20,43 +25,97 @@ ${table.getRawName()}
 
 ```
 
+# UtilAPIs
+
+## NameUtil
+
+| method               | example                |
+| -------------------- | ---------------------- |
+| toCamelCase          | camelCase              |
+| toPascalCase         | PascalCase             |
+| toSnakeCase          | snake\_case            |
+| toKebabCase          | kebab-case             |
+| toScreamingSnakeCase | SCREAMING\_SNAKE\_CASE |
+
+## Dbms
+
+This is the DBMS object for com. intellij. database, which can be wrapped with APIs such as isPostgres
+
+这是com.intellij.database的dbms对象, 可以使用isPostgres这样的包装api.
+
+| method | result        | desc    | desc\_cn                                         | example                                                                                                                                                                                         |
+| ------------- | ------- | ------------------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| getName       | String  | Returning to postgres, What is the name of MySQL | 返回postgres, mysql啥的名称 | <#assign matchName = dbms.getName() + indexData.getRawStatement()><br>// regex: ^postgres\[\\\s\\\S]\*using gin\[\\\s\\\S]\*<br>\${MapperUtil.tryTransformTo(matchName)} |
+| isPostgres    | Boolean |                                                  |                       | \${dbms.isPostgres()?string}                                                                                                                                                    |
+| isMysql       | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isOracle      | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isBigQuery    | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isRedshift    | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isGreenplum   | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isVertica     | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isMicrosoft   | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isSybase      | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isDb2         | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isHsqldb      | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isH2          | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isDerby       | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isSqlite      | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isExasol      | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isClickHouse  | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isCassandra   | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isHive        | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isSnowflake   | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isMongo       | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isCouchbase   | Boolean |                                                  |                       |                                                                                                                                                                                 |
+| isTransactSql | Boolean |                                                  |                       |                                                                                                                                                                                 |
+
 # DataAPIs
 
-## TableData
+## TableData: IRawDas\<DasTable>,IRawDb
 
-| method                   | return            | desc                                                                             | desc\_cn                                                                                |
-| ------------------------ | ----------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| getParent                | DbStructData      | the parent structure data as a DbStructData object                               | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 |
-| getColumns               | List\<ColumnData> | get column from table                            | 获取该表所有列。                                                                        |
-| getPrimaryColumns        | List\<ColumnData> | a list of primary key ColumnData objects | 获取主键列的数据列表。                                                                  |
-| DbStructData.getRawName  | String            | database or schema name                                                          |                                                                                         |
-| DbStructData.hasSchema   | Boolean           |                                                                                  |                                                                                         |
-| DbStructData.hasDatabase | Boolean           |                                                                                  |                                                                                         |
+| method                   | return            | desc                                               | desc\_cn                                         | example                                                                         |
+| ------------------------ | ----------------- | -------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| getParent                | DbStructData      | the parent structure data as a DbStructData object | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 | <#assign DbStructData=table.getParent()><br>\${DbStructData.getRawName()} |
+| getColumns               | List\<ColumnData> | get column from table                              | 获取该表所有列。                                         |                                                                                 |
+| getIndexList             | List\<IndexData>  | get table all index                                | 获取该表所有的索引                                        |                                                                                 |
+| getPrimaryColumns        | List\<ColumnData> | a list of primary key ColumnData objects           | 获取主键列的数据列表。                                      |                                                                                 |
+| DbStructData.getRawName  | String            | database or schema name                            |                                                  |                                                                                 |
+| DbStructData.hasSchema   | Boolean           |                                                    |                                                  | \${table.getParent().hasSchema()?then("A", "B")}                                |
+| DbStructData.hasDatabase | Boolean           |                                                    |                                                  |                                                                                 |
 
-## ColumnData
+## ColumnData: IRawDas\<DasColumn>,IRawDb
 
-| method            | return                 | desc                                                                              | desc\_cn                     |
-| ----------------- | ---------------------- | --------------------------------------------------------------------------------- | ---------------------------- |
-| getMapperType     | String                 | the mapped type string or "unknown" if conversion fails                           | 获取映射类型。若转换失败则返回"unknown"     |
-| getRawType        | String                 | the raw data type string                                                          | 获取原始数据类型字符串。                 |
-| getIndexList      | List\<ColumnIndexData> | a list of ColumnIndexData objects created from the dasIndex elements              | 获取包含该列的索引列表。                    |
-| getForeignKeyList | List\<ForeignKeyData>  | Get a list of foreign keys, all foreign keys in this list will contain the column | 获取一个包含该列的外键列表 |
-| hasPrimaryKey     | Boolean                |                                                                                   |                              |
-| hasForeignKey     | Boolean                |                                                                                   |                              |
-| hasIndex          | Boolean                |                                                                                   |                              |
-| hasUnique         | Boolean                |                                                                                   |                              |
-| hasAutoGenerated  | Boolean                |                                                                                   |                              |
-| hasNotNull        | Boolean                |                                                                                   |                              |
+| method                        | return                          | desc                                                                                                                                                                                     | desc\_cn                                                                 | example                                                       |
+| ----------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| tryTransformTo(input: String) | Nullable\<String>               | If you want to perform another mapping on different content, for example, if the default value is CURRENT\_TIMESTAMP, you can convert it to 'DateTime.Now' through a configured mapping. | 如果你想要将别的内容再做一次映射, 比如默认值是CURRENT\_TIMESTAMP, 你可以将它通过配置的映射转为"DateTime.Now" | \${column.tryTransformTo(column.getRawDefaultValue()) ! "0L"} |
+| tryMapValue                   | Nullable\<String>               | getMapperType  alias, result null if fail                                                                                                                                                |                                                                          | \${column.getMapperType() ! "Guid.CreateVersion7()"}          |
+| getMapperType                 | String                          | the mapped type string or 'unknow' if conversion fails                                                                                                                                   | 获取映射类型。若转换失败则返回 'unknow'                                                 |                                                               |
+| getRawType                    | String                          | the raw data type string                                                                                                                                                                 | 获取原始数据类型字符串。                                                             |                                                               |
+| getRawDefaultValue            | String                          | get column default value from ddl, example: md5((gen\_random\_uuid())::text)                                                                                                             | 获取默认值, 以数据库的声明为准, 例: md5((gen\_random\_uuid())::text)                    | (gen\_random\_uuid())::text                                   |
+| getIndexList                  | List\<IndexWithColumnData>      | a list of ColumnIndexData objects created from the dasIndex elements                                                                                                                     | 获取索引数据列表。                                                                |                                                               |
+| getForeignKeyList             | List\<ForeignKeyWithColumnData> | Get a list of foreign keys, all foreign keys in this list will contain the column                                                                                                        | 获取一个外键列表, 这个外键列表里的所有外键都会包含该列                                             |                                                               |
+| hasPrimaryKey                 | Boolean                         |                                                                                                                                                                                          |                                                                          | IsPrimary=\${column.hasPrimaryKey()}                          |
+| hasForeignKey                 | Boolean                         |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasIndex                      | Boolean                         |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasUnique                     | Boolean                         |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasAutoGenerated              | Boolean                         |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasNotNull                    | Boolean                         |                                                                                                                                                                                          |                                                                          |                                                               |
 
-## IndexWithColumnData
+## IndexData: IRawDas\<DasIndex>,IRawDb
 
-| method         | return            | desc                                                  | desc\_cn    |
-| -------------- | ----------------- | ----------------------------------------------------- | ----------- |
-| getOtherColumn | LIst\<ColumnData> | the information of other columns as a specific object | 获取其他列的相关信息。 |
-| hasUnique      | Boolean           |                                                       |             |
-| hasPrimary     | Boolean           |                                                       |             |
+| result     | method            |
+| ---------- | ----------------- |
+| getColumns | LIst\<ColumnData> |
 
-## ForeignKeyWithColumnData
+## IndexWithColumnData: IRawDas\<DasIndex>,IRawDb
+
+| method         | return            | desc                                                  | desc\_cn    | example                                        |
+| -------------- | ----------------- | ----------------------------------------------------- | ----------- | ---------------------------------------------- |
+| getOtherColumn | LIst\<ColumnData> | the information of other columns as a specific object | 获取其他列的相关信息。 |                                                |
+| hasUnique      | Boolean           |                                                       |             |                                                |
+| hasPrimary     | Boolean           |                                                       |             |                                                |
+
+## ForeignKeyWithColumnData: IRawDas\<DasForeignKey>,IRawDb
 
 | method         | return            | desc                                                  | desc\_cn    |
 | -------------- | ----------------- | ----------------------------------------------------- | ----------- |
@@ -64,13 +123,13 @@ ${table.getRawName()}
 
 ## Data Obj Shared APIs
 
-| method              | return    | desc                                                       | desc\_cn              |
-| ------------------- | --------- | ---------------------------------------------------------- | --------------------- |
-| getRawDas           | DasObject | the raw DasObject                                          | 获取原始的 Das对象。          |
-| getRawName          | String    | the raw name                                               | 获取原始名称。               |
-| getRawComment       | String    | the raw comment string                                     | 获取原始注释文本。             |
-| ------------------- |           |                                                            |                       |
-| getRawStatement     | String    | Returns the raw SQL statement associated with this object. | 获取原始语句, 不同的das得到不同的结果 |
+| interface           | method             | return    | desc                                                       | desc\_cn              | example                                                 |
+| ------------------- | ------------------ | --------- | ---------------------------------------------------------- | --------------------- | ------------------------------------------------------- |
+| IRawDas\<T>,IRawDb | getRawDas           | DasObject | the raw DasObject                                          | 获取原始的 Das对象。          |                                                         |
+| IRawDas\<T>   | getRawName               | String    | the raw name                                               | 获取原始名称。               | \${table.getRawName()}<br>\${column.getRawName()} |
+| IRawDas\<T>   | getRawComment           | String    | the raw comment string                                     | 获取原始注释文本。             |                                                         |
+| ------------------- |                    |           |                                                            |                       |                                                         |
+| IRawDb     | getRawStatement             | String    | Returns the raw SQL statement associated with this object. | 获取原始语句, 不同的das得到不同的结果 |                                                         |
 
 ## RawStatement
 
@@ -100,10 +159,10 @@ ${table.getRawStatement()}
 
 ### Pg
 
-| Kind                                    | SQL    | remark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| kind     | SQL    | remark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| table  | create table r\_user\_role&#xA;(&#xA;    user\_id uuid not null,&#xA;    role\_id uuid not null,&#xA;    constraint service\_manage\_r\_user\_role\_pkey&#xA;        primary key (user\_id, role\_id)&#xA;);&#xA;&#xA;comment on table r\_user\_role is '用户角色关联表';&#xA;&#xA;comment on column r\_user\_role.user\_id is '用户ID';&#xA;&#xA;comment on column r\_user\_role.role\_id is '角色ID';&#xA;&#xA;alter table r\_user\_role&#xA;    owner to dbuser\_meta;                                                                                                                                                                                                                                                                                   |                                         |
-| view   | create view v\_user\_role(user\_id, nick\_name, role\_id, role\_name) as&#xA;SELECT su.user\_id,&#xA;       su.nick\_name,&#xA;       sr.role\_id,&#xA;       sr.role\_name&#xA;FROM service\_manage.sys\_user su&#xA;         LEFT JOIN service\_manage.r\_user\_role rur ON su.user\_id = rur.user\_id&#xA;         LEFT JOIN service\_manage.sys\_role sr ON sr.role\_id = rur.role\_id;&#xA;&#xA;alter table v\_user\_role&#xA;    owner to dbuser\_dba;&#xA;&#xA;grant select on v\_user\_role to dbrole\_readonly;&#xA;&#xA;grant select on v\_user\_role to dbrole\_offline;&#xA;&#xA;grant delete, insert, update on v\_user\_role to dbrole\_readwrite;&#xA;&#xA;grant references, trigger, truncate on v\_user\_role to dbrole\_admin; | Column and index raw statement is empty |
-| column | alter table r\_user\_role&#xA;    add user\_id uuid not null;&#xA;&#xA;comment on column r\_user\_role.user\_id is '用户ID'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |                                         |
-| index  | create unique index service\_manage\_r\_user\_role\_pkey&#xA;    on r\_user\_role (user\_id, role\_id);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |                                         |
+| table  | create table r\_user\_role<br>    user\_id uuid not null,<br>    role\_id uuid not null,<br>    constraint service\_manage\_r\_user\_role\_pkey<br>        primary key (user\_id, role\_id)<br>);<br>comment on table r\_user\_role is '用户角色关联表';<br>comment on column r\_user\_role.user\_id is '用户ID';<br>comment on column r\_user\_role.role\_id is '角色ID';<br>alter table r\_user\_role<br>    owner to dbuser\_meta;                                                                                                                                                                                                                                                                                   |                                         |
+| view   | create view v\_user\_role(user\_id, nick\_name, role\_id, role\_name) as<br>SELECT su.user\_id,<br>       su.nick\_name,<br>       sr.role\_id,<br>       sr.role\_name<br>FROM service\_manage.sys\_user su<br>         LEFT JOIN service\_manage.r\_user\_role rur ON su.user\_id = rur.user\_id<br>        LEFT JOIN service\_manage.sys\_role sr ON sr.role\_id = rur.role\_id;<br>alter table v\_user\_role<br>    owner to dbuser\_dba;<br>grant select on v\_user\_role to dbrole\_readonly;<br>grant select on v\_user\_role to dbrole\_offline;<br>grant delete, insert, update on v\_user\_role to dbrole\_readwrite;<br>grant references, trigger, truncate on v\_user\_role to dbrole\_admin; | Column and index raw statement is empty |
+| column | alter table r\_user\_role<br>   add user\_id uuid not null;<br>comment on column r\_user\_role.user\_id is '用户ID'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |                                         |
+| index  | create unique index service\_manage\_r\_user\_role\_pkey<br>    on r\_user\_role (user\_id, role\_id);                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |                                         |
 
