@@ -120,7 +120,7 @@ This is the DBMS object for com. intellij. database, which can be wrapped with A
 
 | method                                      | return            | desc                                                                                   | desc\_cn           |
 | ------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------- | ------------------ |
-| <font color="#7f7f7f">getOtherColumn</font> | LIst\<ColumnData> | obsolete: Unclear meaning<br><br>the information of other columns as a specific object | 获取其他列的相关信息。        |
+| <font color="#7f7f7f">getOtherColumn</font> | LIst\<ColumnData> | obsolete: Unclear meaning<br><br>the information of other columns as a specific object | 已过时：含义不明确。<br>获取其他列的相关信息。        |
 | getColumns                                  | LIst\<ColumnData> | Search for the referenced column in the table that declares this foreign key           | 在声明了这个外键的表中查找引用的列  |
 | getInverseColumns                           | LIst\<ColumnData> | Search for referenced columns outside the table that declares this foreign key         | 在声明了这个外键的表之外查找引用的列 |
 
