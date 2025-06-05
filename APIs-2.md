@@ -19,7 +19,12 @@ TemplateOrder: The data will be processed in the natural (ascending) alphabetica
 | -------- | ------------------------------ |
 | fileName | fileName=${table.getRawName()} |
 | dir      | dir=Base/Entity                |
-
+```ftl
+#region config
+fileName=${table.getRawName()}.rs
+dir=base/entity
+#endregion
+```
 
 # UtilAPIs
 ## MapperUtil
