@@ -1,29 +1,34 @@
 TemplateEngine: FreeMarker
+TemplateOrder: The data will be processed in the natural (ascending) alphabetical order of the template names.
 
 # Injected
 
-```csharp
-// namespace
-${namespace} // ${namespace?replace(".","::")}
-// NameUtil
-${NameUtil.toPascalCase(table.getRawName())}
+| name           | type               | desc                                | example                                                                                             |
+| -------------- | ------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| context        | Map<String,Object> | the context can be shared globally  | \${context.put("xxx", "1“)}<br><br>\${context.containsKey("xxx")}                                   |
+| namespace      | string             | data from dialog                    | ${namespace}                                                                                        |
+| dbms           | class              |                                     | ${dbms.isPostgres()}                                                                                |
+| selectedTables | List\<TableData>   |                                     | <#list selectedTables as st></#list>                                                                |
+| table          | TableData          | the table currently being processed | ${table.getRawName()}                                                                               |
+| columns        | List\<ColumnData>  |                                     |                                                                                                     |
+| NameUtil       | class              |                                     | ${NameUtil.toPascalCase(table.getRawName())} == "TSysUser"                                          |
+| MapperUtil     | class              |                                     | // regex: `^postgres[\\s\\S]*using gin[\\s\\S]*`<br>${MapperUtil.tryTransformTo(matchName) == "gin" |
+# Region Config
 
-// MapperUtil, use TypeMappingGroup
-<#assign matchName = dbms.getName() + indexData.getRawStatement()>
-// regex: ^postgres[\\s\\S]*using gin[\\s\\S]*
-${MapperUtil.tryTransformTo(matchName) ! "// transform fail"}
+| key      | example                        |
+| -------- | ------------------------------ |
+| fileName | fileName=${table.getRawName()} |
+| dir      | dir=Base/Entity                |
 
-// table
-${table.getRawName()}
-
-// columns
-<#list columns as column>
- ${column.getRawName()}
-</#list>
-
-```
 
 # UtilAPIs
+## MapperUtil
+
+| method                        | desc                                                                                                                                                                                     | example                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| tryTransformTo(input: String) | If you want to perform another mapping on different content, for example, if the default value is CURRENT\_TIMESTAMP, you can convert it to 'DateTime.Now' through a configured mapping. | MapperUtil.tryTransformTo(column.getRawDefaultValue()) == "DateTime.Now" |
+|                               |                                                                                                                                                                                          |                                                                          |
+
 
 ## NameUtil
 
@@ -68,39 +73,49 @@ This is the DBMS object for com. intellij. database, which can be wrapped with A
 | isTransactSql | Boolean |                                                  |                       |                                                                                                                                                                                 |
 
 # DataAPIs
+## DbStructData
+| method       | return           | desc                                 | desc_cn | example                                          |
+| ------------ | ---------------- | ------------------------------------ | ------- | ------------------------------------------------ |
+| getRawName   | String           | database or schema name              |         |                                                  |
+| hasSchema    | Boolean          |                                      |         | \${table.getParent().hasSchema()?then("A", "B")} |
+| hasDatabase  | Boolean          |                                      |         |                                                  |
+| getFullTable | List\<TableData> | current database full table and view |         |                                                  |
 
 ## TableData: IRawDas\<DasTable>,IRawDb
 
-| method                   | return            | desc                                               | desc\_cn                                         | example                                                                   |
-| ------------------------ | ----------------- | -------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
-| getParent                | DbStructData      | the parent structure data as a DbStructData object | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 | <#assign DbStructData=table.getParent()><br>\${DbStructData.getRawName()} |
-| getColumns               | List\<ColumnData> | get column from table                              | 获取该表所有列。                                         |                                                                           |
-| getIndexList             | List\<IndexData>  | get table all index                                | 获取该表所有的索引                                        |                                                                           |
-| getPrimaryColumns        | List\<ColumnData> | a list of primary key ColumnData objects           | 获取主键列的数据列表。                                      |                                                                           |
-| DbStructData.getRawName  | String            | database or schema name                            |                                                  |                                                                           |
-| DbStructData.hasSchema   | Boolean           |                                                    |                                                  | \${table.getParent().hasSchema()?then("A", "B")}                          |
-| DbStructData.hasDatabase | Boolean           |                                                    |                                                  |                                                                           |
+| method                | return                | desc                                                                                                 | desc\_cn                                         | example                                                                   |
+| --------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
+| getParent             | DbStructData          | the parent structure data as a DbStructData object                                                   | 获取父级结构数据。如果是 Pg，表示 schema；如果是 MySQL，表示 database。 | <#assign DbStructData=table.getParent()><br>\${DbStructData.getRawName()} |
+| getColumns            | List\<ColumnData>     | get column from table                                                                                | 获取该表所有列。                                         |                                                                           |
+| getIndexList          | List\<IndexData>      | get table all index                                                                                  | 获取该表所有的索引                                        |                                                                           |
+| getForeignKeys        | List\<ForeignKeyData> | get foreignKeys from table                                                                           |                                                  |                                                                           |
+| getInverseForeignKeys | List\<ForeignKeyData> | Obtain the foreign keys that reference the columns in this table, which are located in other tables. | 获取引用了这个表中的列的外键，这些外键在其他表中。                        |                                                                           |
+| getPrimaryColumns     | List\<ColumnData>     | a list of primary key ColumnData objects                                                             | 获取有主键的列。                                         |                                                                           |
+| hasTable              | Boolean               |                                                                                                      |                                                  |                                                                           |
+| hasView               | Boolean               |                                                                                                      |                                                  |                                                                           |
+|                       |                       |                                                                                                      |                                                  |                                                                           |
+
 
 ## ColumnData: IRawDas\<DasColumn>,IRawDb
 
-| method                                  | return                                 | desc                                                                                                                                                                                     | desc\_cn                                                                 | example                                                       |
-| --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| tryTransformTo(input: String)           | Nullable\<String>                      | If you want to perform another mapping on different content, for example, if the default value is CURRENT\_TIMESTAMP, you can convert it to 'DateTime.Now' through a configured mapping. | 如果你想要将别的内容再做一次映射, 比如默认值是CURRENT\_TIMESTAMP, 你可以将它通过配置的映射转为"DateTime.Now" | \${column.tryTransformTo(column.getRawDefaultValue()) ! "0L"} |
-| tryMapValue                             | Nullable\<String>                      | getMapperType  alias, result null if fail                                                                                                                                                |                                                                          | \${column.getMapperType() ! "Guid.CreateVersion7()"}          |
-| getMapperType                           | String                                 | the mapped type string or 'unknow' if conversion fails                                                                                                                                   | 获取映射类型。若转换失败则返回 'unknow'                                                 |                                                               |
-| getRawType                              | String                                 | the raw data type string                                                                                                                                                                 | 获取原始数据类型字符串。                                                             |                                                               |
-| getParent                               | TableData                              | After obtaining the column from the foreign key, it is more convenient to retrieve the table for that column                                                                             | 从外键获取到列之后，拿到那个列的表比较方便                                                    |                                                               |
-| getRawDefaultValue                      | String                                 | get column default value from ddl, example: md5((gen\_random\_uuid())::text)                                                                                                             | 获取默认值, 以数据库的声明为准, 例: md5((gen\_random\_uuid())::text)                    | (gen\_random\_uuid())::text                                   |
-| getIndexList                            | List\<IndexWithColumnData>             | a list of ColumnIndexData objects created from the dasIndex elements                                                                                                                     | 获取索引数据列表。                                                                |                                                               |
-| <font color="#a5a5a5">getForeignKeyList | List\<ForeignK</font>eyWithColumnData> | obsolete: use getForeignKeys<br><br>Get a list of foreign keys, all foreign keys in this list will contain the column                                                                    | 已过时：用 getForeignKeys<br>获取一个外键列表, 这个外键列表里的所有外键都会包含该列                     |                                                               |
-| getForeignKeys                          | List\<ForeignKeyWithColumnData>        | Retrieve the foreign key for the column from the current table                                                                                                                           | 从当前表查找该列的外键                                                              |                                                               |
-| getInverseForeignKeys                   | List\<ForeignKeyWithColumnData>        | Retrieve the list of foreign keys that reference this column from other tables                                                                                                           | 从其他表查找引用了该列的外键                                                           |                                                               |
-| hasPrimaryKey                           | Boolean                                |                                                                                                                                                                                          |                                                                          | IsPrimary=\${column.hasPrimaryKey()}                          |
-| hasForeignKey                           | Boolean                                |                                                                                                                                                                                          |                                                                          |                                                               |
-| hasIndex                                | Boolean                                |                                                                                                                                                                                          |                                                                          |                                                               |
-| hasUnique                               | Boolean                                |                                                                                                                                                                                          |                                                                          |                                                               |
-| hasAutoGenerated                        | Boolean                                |                                                                                                                                                                                          |                                                                          |                                                               |
-| hasNotNull                              | Boolean                                |                                                                                                                                                                                          |                                                                          |                                                               |
+| method                                  | return                     | desc                                                                                                                                                                                     | desc\_cn                                                                 | example                                                       |
+| --------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| tryTransformTo(input: String)           | Nullable\<String>          | If you want to perform another mapping on different content, for example, if the default value is CURRENT\_TIMESTAMP, you can convert it to 'DateTime.Now' through a configured mapping. | 如果你想要将别的内容再做一次映射, 比如默认值是CURRENT\_TIMESTAMP, 你可以将它通过配置的映射转为"DateTime.Now" | \${column.tryTransformTo(column.getRawDefaultValue()) ! "0L"} |
+| tryMapValue                             | Nullable\<String>          | getMapperType  alias, result null if fail                                                                                                                                                |                                                                          | \${column.getMapperType() ! "Guid.CreateVersion7()"}          |
+| getMapperType                           | String                     | the mapped type string or 'unknow' if conversion fails                                                                                                                                   | 获取映射类型。若转换失败则返回 'unknow'                                                 |                                                               |
+| getRawType                              | String                     | the raw data type string                                                                                                                                                                 | 获取原始数据类型字符串。                                                             |                                                               |
+| getParent                               | TableData                  | After obtaining the column from the foreign key, it is more convenient to retrieve the table for that column                                                                             | 从外键获取到列之后，拿到那个列的表比较方便                                                    |                                                               |
+| getRawDefaultValue                      | String                     | get column default value from ddl, example: md5((gen\_random\_uuid())::text)                                                                                                             | 获取默认值, 以数据库的声明为准, 例: md5((gen\_random\_uuid())::text)                    | (gen\_random\_uuid())::text                                   |
+| getIndexList                            | List\<IndexWithColumnData> | a list of ColumnIndexData objects created from the dasIndex elements                                                                                                                     | 获取索引数据列表。                                                                |                                                               |
+| <font color="#a5a5a5">getForeignKeyList | List\<ForeignKeyData>      | obsolete: use getForeignKeys<br>del: 3.0.0+<br><br>Get a list of foreign keys, all foreign keys in this list will contain the column                                                     | 已过时：用 getForeignKeys<br>3.0.0以上版本已删除<br><br>获取一个外键列表, 这个外键列表里的所有外键都会包含该列 |                                                               |
+| getForeignKeys                          | List\<ForeignKeyData>      | Retrieve the foreign key for the column from the current table                                                                                                                           | 从当前表查找该列的外键                                                              |                                                               |
+| getInverseForeignKeys                   | List\<ForeignKeyData>      | Retrieve the list of foreign keys that reference this column from other tables                                                                                                           | 从其他表查找引用了该列的外键                                                           |                                                               |
+| hasPrimaryKey                           | Boolean                    |                                                                                                                                                                                          |                                                                          | IsPrimary=\${column.hasPrimaryKey()}                          |
+| hasForeignKey                           | Boolean                    |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasIndex                                | Boolean                    |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasUnique                               | Boolean                    |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasAutoGenerated                        | Boolean                    |                                                                                                                                                                                          |                                                                          |                                                               |
+| hasNotNull                              | Boolean                    |                                                                                                                                                                                          |                                                                          |                                                               |
 
 ## IndexData: IRawDas\<DasIndex>,IRawDb
 
@@ -116,13 +131,13 @@ This is the DBMS object for com. intellij. database, which can be wrapped with A
 | hasUnique      | Boolean           |                                                       |             |                                                |
 | hasPrimary     | Boolean           |                                                       |             |                                                |
 
-## ForeignKeyWithColumnData: IRawDas\<DasForeignKey>,IRawDb
+## ForeignKeyData: IRawDas\<DasForeignKey>,IRawDb
 
-| method                                      | return            | desc                                                                                   | desc\_cn           |
-| ------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------- | ------------------ |
-| <font color="#7f7f7f">getOtherColumn</font> | LIst\<ColumnData> | obsolete: Unclear meaning<br><br>the information of other columns as a specific object | 已过时：含义不明确。<br>获取其他列的相关信息。        |
-| getColumns                                  | LIst\<ColumnData> | Search for the referenced column in the table that declares this foreign key           | 在声明了这个外键的表中查找引用的列  |
-| getInverseColumns                           | LIst\<ColumnData> | Search for referenced columns outside the table that declares this foreign key         | 在声明了这个外键的表之外查找引用的列 |
+| method                                      | return            | desc                                                                                                  | desc\_cn           |
+| ------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------ |
+| <font color="#7f7f7f">getOtherColumn</font> | LIst\<ColumnData> | obsolete: Unclear meaning<br>del: 3.0.0+<br><br>the information of other columns as a specific object | 获取其他列的相关信息。        |
+| getColumns                                  | LIst\<ColumnData> | Search for the referenced column in the table that declares this foreign key                          | 在声明了这个外键的表中查找引用的列  |
+| getInverseColumns                           | LIst\<ColumnData> | Search for referenced columns outside the table that declares this foreign key                        | 在声明了这个外键的表之外查找引用的列 |
 
 ## Data Obj Shared APIs
 
