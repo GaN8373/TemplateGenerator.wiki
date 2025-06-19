@@ -7,6 +7,7 @@ Mapping data is modified in the settings page of JetBrains IDEs; importing resul
 Regex can remap the element matched by $1; if the mapping fails, it will always result in the "undefined" string.
 
 Regex可以会将$1匹配到的元素进行重新映射, 如果映射失败, 都会得到"undefined"字符串.
+
 $1 Capture group will not perform regular expression matching again.
 捕获组将不会再进行正则表达式匹配.
 
